@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Retro Computer OS</title>
+
+<style>
+
+body{
+margin:0;
+background:#008080;
+font-family:"Courier New",monospace;
+overflow:hidden;
+}
+
+.desktop{
+height:100vh;
+}
+
+.icon{
+width:90px;
+color:white;
+text-align:center;
+margin:20px;
+cursor:pointer;
+font-size:16px;
+}
+
+.window{
+position:absolute;
+width:500px;
+height:350px;
+background:#c0c0c0;
+border:3px solid white;
+box-shadow:5px 5px black;
+top:80px;
+left:200px;
+}
+
+.title{
+background:#000080;
+color:white;
+padding:5px;
+font-weight:bold;
+}
+
+.close{
+float:right;
+background:#ff3333;
+padding:0 5px;
+cursor:pointer;
+}
+
+.content{
+padding:10px;
+height:300px;
+overflow:auto;
+}
+
+
+button{
+cursor:pointer;
+font-family:inherit;
+}
+
+
+
+canvas{
+background:black;
+border:3px solid white;
+}
+
+
+
+.popup{
+
+position:absolute;
+width:300px;
+background:#ddd;
+border:3px solid white;
+box-shadow:5px 5px black;
+
+}
+
+
+.popup .bar{
+
+background:#000080;
+color:white;
+padding:5px;
+
+}
+
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<div class="desktop">
+
+
+<div class="icon" onclick="snake()">
+🐍<br>Snake.exe
+</div>
+
+
+<div class="icon" onclick="virus()">
+☠️<br>Virus.exe
+</div>
+
+
+<div class="icon" onclick="browser()">
+🌐<br>Internet
+</div>
+
+
+<div class="icon" onclick="matrix()">
+💻<br>Terminal
+</div>
+
+
+</div>
+
+
+
+<script>
+
+
+
+function windowCreate(name,content){
+
+
+let w=document.createElement("div");
+
+w.className="window";
+
+
+w.innerHTML=
+
+`
+<div class="title">
+${name}
+
+<span class="close"
+onclick="this.parentElement.parentElement.remove()">
+X
+</span>
+
+</div>
+
+<div class="content">
+${content}
+</div>
+
+`;
+
+document.body.appendChild(w);
+
+
+}
+
+
+
+
+
+// SNAKE
+
+
+function snake(){
+
+
+windowCreate(
+
+"Snake Game",
+
+`
+
+<canvas id="game" width="300" height="300"></canvas>
+
+<p>
+Arrow keys to move
+</p>
+
+`
+
+);
+
+
+
+let canvas=document.getElementById("game");
+
+let ctx=canvas.getContext("2d");
+
+
+let size=15;
+
+
+let snake=[
+{x:150,y:150}
+];
+
+
+let food={
+x:75,
+y:75
+};
+
+
+let velocity={
+x:size,
+y:0
+};
+
+
+document.onkeydown=function(e){
+
+if(e.key==="ArrowUp" && velocity.y===0)
+velocity={x:0,y:-size};
+
+if(e.key==="ArrowDown" && velocity.y===0)
+velocity={x:0,y:size};
+
+if(e.key==="ArrowLeft" && velocity.x===0)
+velocity={x:-size,y:0};
+
+if(e.key==="ArrowRight" && velocity.x===0)
+velocity={x:size,y:0};
+
+};
+
+
+
+function loop(){
+
+
+let head={
+x:snake[0].x+velocity.x,
+y:snake[0].y+velocity.y
+};
+
+
+// walls
+
+if(
+head.x<0||
+head.y<0||
+head.x>=300||
+head.y>=300
+){
+
+alert("GAME OVER");
+return;
+
+}
+
+
+// self collision
+
+for(let part of snake){
+
+if(head.x===part.x && head.y===part.y){
+
+alert("Snake ate itself!");
+return;
+
+}
+
+}
+
+
+snake.unshift(head);
+
+
+
+if(head.x===food.x && head.y===food.y){
+
+
+food={
+
+x:Math.floor(Math.random()*20)*size,
+
+y:Math.floor(Math.random()*20)*size
+
+};
+
+
+}
+
+else{
+
+snake.pop();
+
+}
+
+
+
+ctx.fillStyle="black";
+
+ctx.fillRect(0,0,300,300);
+
+
+
+ctx.fillStyle="lime";
+
+snake.forEach(p=>{
+
+ctx.fillRect(
+p.x,
+p.y,
+size-1,
+size-1
+);
+
+});
+
+
+
+ctx.fillStyle="red";
+
+ctx.fillRect(
+food.x,
+food.y,
+size,
+size
+);
+
+
+
+setTimeout(loop,100);
+
+}
+
+
+loop();
+
+
+}
+
+
+
+
+
+
+
+// MATRIX TERMINAL
+
+
+function matrix(){
+
+
+windowCreate(
+
+"Matrix Terminal",
+
+`
+
+<canvas id="matrix" width="460" height="260"></canvas>
+
+`
+
+);
+
+
+let c=document.getElementById("matrix");
+
+let ctx=c.getContext("2d");
+
+
+let chars="01アイウエオカキクケサシスセソABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+
+let drops=[];
+
+
+for(let i=0;i<50;i++)
+drops[i]=Math.random()*260;
+
+
+
+function draw(){
+
+
+ctx.fillStyle="black";
+
+ctx.fillRect(0,0,c.width,c.height);
+
+
+
+ctx.fillStyle="#00ff00";
+
+
+for(let i=0;i<drops.length;i++){
+
+
+let text=
+chars[Math.floor(Math.random()*chars.length)];
+
+
+ctx.fillText(
+text,
+i*9,
+drops[i]
+);
+
+
+
+drops[i]+=10;
+
+
+if(drops[i]>260)
+drops[i]=0;
+
+
+}
+
+
+requestAnimationFrame(draw);
+
+
+}
+
+
+draw();
+
+
+
+}
+
+
+
+
+
+
+
+
+// BROWSER
+
+
+function browser(){
+
+
+windowCreate(
+
+"Retro Internet",
+
+`
+
+<h2>RetroWeb Browser</h2>
+
+
+<button onclick="bobux()">
+FREE BOBUX
+</button>
+
+
+<button onclick="normalSite()">
+Cool Website
+</button>
+
+
+<button onclick="notScam()">
+notascam.com
+</button>
+
+
+<hr>
+
+
+<div id="page">
+
+Welcome to RetroWeb!
+
+</div>
+
+`
+
+);
+
+
+
+}
+
+
+
+function bobux(){
+
+
+document.querySelector("#page").innerHTML=
+
+`
+
+<h1>
+Congratulations!!!
+</h1>
+
+<p>
+You won 999999 Bobux.
+</p>
+
+<button onclick="fakeCrash()">
+Claim reward
+</button>
+
+`;
+
+}
+
+
+
+function fakeCrash(){
+
+document.body.innerHTML=
+
+`
+
+<h1 style="
+background:blue;
+color:white;
+height:100vh;
+margin:0;
+padding:50px;
+">
+
+:(
+
+<br><br>
+
+FATAL ERROR
+
+<br>
+
+Your RetroPC has encountered a problem.
+
+<br><br>
+
+Error code:
+BOBUX_NOT_FOUND
+
+</h1>
+
+`;
+
+}
+
+
+
+function normalSite(){
+
+
+document.querySelector("#page").innerHTML=
+
+`
+
+<h2>Retro Computer Club</h2>
+
+<p>
+Welcome to the internet of 1998!
+</p>
+
+<p>
+Downloads:
+<br>
+⭐ Cool games
+<br>
+⭐ Wallpapers
+<br>
+⭐ Totally real programs
+</p>
+
+`;
+
+}
+
+
+
+function notScam(){
+
+
+document.body.innerHTML=
+
+`
+
+<div style="
+background:black;
+height:100vh;
+color:white;
+text-align:center;
+padding-top:40vh;
+font-size:40px;
+">
+
+dont look behind you...
+
+</div>
+
+`;
+
+}
+
+
+
+
+
+
+
+
+
+// VIRUS
+
+
+let msgs=[
+
+"among us bobby has your computer",
+
+"your computer is becoming a banana",
+
+"a cow is inside your computer",
+
+"BEANS",
+
+"my hamster ate your bitcoin",
+
+"deleting system32 hahaha",
+
+"ERROR: potato detected"
+
+];
+
+
+
+function virus(){
+
+
+confirm(
+"hello. among us bobby has hacked your pc. want my hamster to eat all your bitcoins? :D"
+);
+
+
+alert(
+"say goodbye to your computer"
+);
+
+
+setInterval(()=>{
+
+
+let p=document.createElement("div");
+
+p.className="popup";
+
+
+p.style.left=Math.random()*80+"vw";
+
+p.style.top=Math.random()*80+"vh";
+
+
+p.innerHTML=
+
+`
+
+<div class="bar">
+Windows Error
+</div>
+
+<p>
+${msgs[Math.floor(Math.random()*msgs.length)]}
+</p>
+
+<button onclick="moreError()">
+X
+</button>
+
+`;
+
+document.body.appendChild(p);
+
+
+
+},800);
+
+
+}
+
+
+
+function moreError(){
+
+
+for(let i=0;i<2;i++){
+
+virus();
+
+}
+
+
+}
+
+
+
+</script>
+
+
+</body>
+</html>
